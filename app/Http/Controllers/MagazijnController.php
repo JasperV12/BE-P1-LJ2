@@ -16,7 +16,7 @@ class MagazijnController extends Controller
     {
         $magazijnItems = Magazijn::with(['product.productPerAllergenen'])
             ->get()
-            ->map(function (Magazijn $item): array {
+            ->map(function ($item): array {
                 return [
                     'id' => $item->Id,
                     'productId' => $item->ProductId,
@@ -51,7 +51,7 @@ class MagazijnController extends Controller
             ->with('product')
             ->orderBy('DatumLevering', 'asc')
             ->get()
-            ->map(function (ProductPerLeverancier $levering): array {
+            ->map(function ($levering): array {
                 return [
                     'id' => $levering->Id,
                     'naamProduct' => $levering->product->Naam,
