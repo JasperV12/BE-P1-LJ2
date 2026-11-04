@@ -41,6 +41,7 @@ class DatabaseSeeder extends Seeder
             'email' => 'admin@admin.com',
             'password' => bcrypt('Password'),
             'rolename' => 'Admin',
+            'email_verified_at' => now(),
         ]);
 
         User::factory()->create([
@@ -48,6 +49,7 @@ class DatabaseSeeder extends Seeder
             'email' => 'magazijn@medewerker.com',
             'password' => bcrypt('Password'),
             'rolename' => 'Magazijn Medewerker',
+            'email_verified_at' => now(),
         ]);
 
         User::factory()->create([
@@ -55,6 +57,7 @@ class DatabaseSeeder extends Seeder
             'email' => 'klant@klant.com',
             'password' => bcrypt('Password'),
             'rolename' => 'Klant',
+            'email_verified_at' => now(),
         ]);
     }
 }
