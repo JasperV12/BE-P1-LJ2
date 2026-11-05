@@ -17,10 +17,6 @@ class LeverancierController extends Controller
         $this->leverancierRepository = $leverancierRepository;
     }
 
-    /**
-     * User Story 01 - Scenario 01 (Wireframe-01):
-     * Overzicht van alle verschillende leveranciers met het aantal verschillende producten.
-     */
     public function index(): Response
     {
         $leveranciers = $this->leverancierRepository->getLeveranciersOverzicht();
@@ -30,10 +26,6 @@ class LeverancierController extends Controller
         ]);
     }
 
-    /**
-     * User Story 01 - Scenario 01 (Wireframe-02) & Scenario 02 (Wireframe-03):
-     * Detailscherm 'Geleverde producten' van de geselecteerde leverancier.
-     */
     public function geleverdeProducten(int $leverancierId): Response|RedirectResponse
     {
         $leverancier = $this->leverancierRepository->getLeverancierById($leverancierId);
@@ -56,9 +48,6 @@ class LeverancierController extends Controller
         ]);
     }
 
-    /**
-     * User Story 02 - Detailscherm 'Levering Product' tonen (Wireframe-04).
-     */
     public function leveringProductForm(int $leverancierId, int $productId): Response|RedirectResponse
     {
         $details = $this->leverancierRepository->getLeveringProductDetails($leverancierId, $productId);
@@ -72,10 +61,6 @@ class LeverancierController extends Controller
         ]);
     }
 
-    /**
-     * User Story 02 - Scenario 01 & Scenario 02:
-     * Nieuwe zending opslaan en voorraad bijwerken.
-     */
     public function storeLevering(Request $request, int $leverancierId, int $productId): RedirectResponse
     {
         $validated = $request->validate([
@@ -91,11 +76,9 @@ class LeverancierController extends Controller
         );
 
         if (! $result['success']) {
-            // Scenario 02: Product wordt niet meer geproduceerd
             return back()->with('errorMessage', $result['message']);
         }
 
-        // Scenario 01: Succesvol toegevoegd
         return redirect()
             ->route('leveranciers.producten', $leverancierId)
             ->with('successMessage', $result['message']);

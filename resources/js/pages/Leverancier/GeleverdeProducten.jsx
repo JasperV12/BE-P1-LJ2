@@ -7,8 +7,6 @@ export default function GeleverdeProducten({ leverancier, producten }) {
     const [countdown, setCountdown] = useState(3);
     const hasProducts = producten && producten.length > 0;
 
-    // Scenario 02: Als het bedrijf tot nu toe geen producten heeft geleverd,
-    // na 3 seconden automatisch terugsturen naar het overzicht leveranciers (Wireframe-01).
     useEffect(() => {
         if (!hasProducts) {
             const timer = setInterval(() => {
@@ -54,7 +52,6 @@ export default function GeleverdeProducten({ leverancier, producten }) {
                         </div>
                     )}
 
-                    {/* Leveranciergegevens conform Wireframe-02 / Wireframe-03 */}
                     <div className="overflow-hidden bg-white shadow-sm sm:rounded-lg dark:bg-gray-800">
                         <div className="p-6">
                             <dl className="grid grid-cols-1 gap-y-3 text-base sm:grid-cols-2 sm:gap-x-8">
@@ -94,7 +91,6 @@ export default function GeleverdeProducten({ leverancier, producten }) {
                         </div>
                     </div>
 
-                    {/* Producten Tabel conform Wireframe-02 & Wireframe-03 */}
                     <div className="overflow-hidden bg-white shadow-sm sm:rounded-lg dark:bg-gray-800">
                         <div className="p-6">
                             <div className="overflow-x-auto">
@@ -156,7 +152,6 @@ export default function GeleverdeProducten({ leverancier, producten }) {
                                                             className="inline-flex items-center justify-center rounded-md p-1.5 text-blue-600 hover:bg-blue-50 hover:text-blue-700 dark:text-blue-400 dark:hover:bg-gray-700"
                                                             title="Nieuwe levering toevoegen"
                                                         >
-                                                            {/* Plus Icoon (➕) zoals op Wireframe-02 */}
                                                             <svg
                                                                 xmlns="http://www.w3.org/2000/svg"
                                                                 className="h-6 w-6 stroke-2"
@@ -175,7 +170,6 @@ export default function GeleverdeProducten({ leverancier, producten }) {
                                                 </tr>
                                             ))
                                         ) : (
-                                            /* Wireframe-03: Melding indien geen producten geleverd zijn */
                                             <tr>
                                                 <td
                                                     colSpan="5"
@@ -191,7 +185,6 @@ export default function GeleverdeProducten({ leverancier, producten }) {
                                 </table>
                             </div>
 
-                            {/* Knoppen Terug en Home rechtsonder conform Wireframe-02 & Wireframe-03 */}
                             <div className="mt-8 flex justify-end gap-3">
                                 <Link
                                     href={route('leveranciers.index')}
