@@ -35,3 +35,4 @@ class Contact extends Model
         return $this->hasOne(Leverancier::class, 'ContactId', 'Id');
     }
 }
+
