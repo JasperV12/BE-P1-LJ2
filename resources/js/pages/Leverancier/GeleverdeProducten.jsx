@@ -1,8 +1,9 @@
+import Pagination from '@/Components/Pagination';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
 
-export default function GeleverdeProducten({ leverancier, producten }) {
+export default function GeleverdeProducten({ leverancier, producten, pagination }) {
     const { flash } = usePage().props;
     const [countdown, setCountdown] = useState(3);
     const hasProducts = producten && producten.length > 0;
@@ -184,6 +185,13 @@ export default function GeleverdeProducten({ leverancier, producten }) {
                                     </tbody>
                                 </table>
                             </div>
+
+                            {/* Server-side pagination */}
+                            <Pagination
+                                pagination={pagination}
+                                routeName="leveranciers.producten"
+                                routeParams={{ leverancierId: leverancier.id }}
+                            />
 
                             <div className="mt-8 flex justify-end gap-3">
                                 <Link

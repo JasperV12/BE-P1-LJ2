@@ -1,8 +1,9 @@
+import Pagination from '@/Components/Pagination';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, Link } from '@inertiajs/react';
 import { useState } from 'react';
 
-export default function Overzicht({ leveranciers }) {
+export default function Overzicht({ leveranciers, pagination }) {
     const [sortField, setSortField] = useState('aantalVerschillendeProducten');
     const [sortAsc, setSortAsc] = useState(false);
 
@@ -151,9 +152,14 @@ export default function Overzicht({ leveranciers }) {
                             </table>
                         </div>
 
-                        {/* Knop Home rechtsonder conform Wireframe-01 */}
+                        {/* Server-side pagination */}
                         <div className="p-6">
-                            <div className="flex justify-end">
+                            <Pagination
+                                pagination={pagination}
+                                routeName="leveranciers.index"
+                            />
+                            {/* Knop Home rechtsonder conform Wireframe-01 */}
+                            <div className="mt-6 flex justify-end">
                                 <Link
                                     href={route('dashboard')}
                                     className="inline-flex items-center rounded-md border border-gray-300 bg-white px-5 py-2 text-sm font-medium text-gray-700 shadow-sm transition hover:bg-gray-50 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600"
