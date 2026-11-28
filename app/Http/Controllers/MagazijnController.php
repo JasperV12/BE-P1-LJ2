@@ -7,14 +7,15 @@ use App\Models\Magazijn;
 use App\Models\Product;
 use App\Models\ProductPerLeverancier;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class MagazijnController extends Controller
 {
-    public function index(): Response
+    public function index(Request $request): Response
     {
-        $magazijnItems = Magazijn::with(['product.productPerAllergenen'])
+        $allItems = Magazijn::with(['product.productPerAllergenen'])
             ->get()
             ->map(function ($item): array {
                 return [
@@ -28,10 +29,23 @@ class MagazijnController extends Controller
                 ];
             })
             ->sortBy('naam')
-            ->values();
+            ->values()
+            ->all();
+
+        $perPage = 4;
+        $total = count($allItems);
+        $lastPage = max(1, (int) ceil($total / $perPage));
+        $page = max(1, min((int) $request->query('page', 1), $lastPage));
+        $pagedItems = array_slice($allItems, ($page - 1) * $perPage, $perPage);
 
         return Inertia::render('Magazijn/Overzicht', [
-            'magazijnItems' => $magazijnItems,
+            'magazijnItems' => $pagedItems,
+            'pagination' => [
+                'currentPage' => $page,
+                'lastPage' => $lastPage,
+                'perPage' => $perPage,
+                'total' => $total,
+            ],
         ]);
     }
 

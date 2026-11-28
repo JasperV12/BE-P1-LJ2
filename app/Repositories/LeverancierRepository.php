@@ -2,6 +2,7 @@
 
 namespace App\Repositories;
 
+use App\Models\Contact;
 use App\Models\Leverancier;
 use App\Models\Magazijn;
 use App\Models\Product;
@@ -305,6 +306,215 @@ class LeverancierRepository
         return [
             'success' => true,
             'message' => 'Levering succesvol toegevoegd',
+        ];
+    }
+
+    /**
+     * BE-opdracht 03 - Wireframe-02:
+     * Server-side gepagineerd overzicht van leveranciers (max 4 records per pagina).
+     *
+     * @return array{data: array<int, array<string, mixed>>, pagination: array<string, int>}
+     */
+    public function getLeveranciersPaginated(int $page = 1, int $perPage = 4): array
+    {
+        $page = max(1, $page);
+        $offset = ($page - 1) * $perPage;
+
+        try {
+            $pdo = $this->getPdo();
+            $stmt = $pdo->prepare('CALL spGetLeveranciersWijzigenOverzicht(?, ?)');
+            $stmt->bindValue(1, $perPage, PDO::PARAM_INT);
+            $stmt->bindValue(2, $offset, PDO::PARAM_INT);
+            $stmt->execute();
+            $results = $stmt->fetchAll(PDO::FETCH_OBJ);
+            $stmt->closeCursor();
+
+            $total = count($results) > 0 ? (int) $results[0]->TotalCount : 0;
+            $lastPage = max(1, (int) ceil($total / $perPage));
+
+            $data = array_map(function ($row): array {
+                return [
+                    'id' => (int) $row->Id,
+                    'naam' => (string) $row->Naam,
+                    'contactPersoon' => (string) $row->ContactPersoon,
+                    'leverancierNummer' => (string) $row->LeverancierNummer,
+                    'mobiel' => (string) $row->Mobiel,
+                    'isActief' => (bool) $row->IsActief,
+                ];
+            }, $results);
+
+            return [
+                'data' => $data,
+                'pagination' => [
+                    'currentPage' => $page,
+                    'lastPage' => $lastPage,
+                    'perPage' => $perPage,
+                    'total' => $total,
+                ],
+            ];
+        } catch (\Throwable $e) {
+            // Fallback voor SQLite / omgevingen zonder stored procedure
+            $total = Leverancier::count();
+            $lastPage = max(1, (int) ceil($total / $perPage));
+            $page = min($page, $lastPage);
+            $offset = ($page - 1) * $perPage;
+
+            $items = Leverancier::orderBy('Id', 'asc')
+                ->offset($offset)
+                ->limit($perPage)
+                ->get()
+                ->map(function (Leverancier $l): array {
+                    return [
+                        'id' => $l->Id,
+                        'naam' => $l->Naam,
+                        'contactPersoon' => $l->ContactPersoon ?? '',
+                        'leverancierNummer' => $l->LeverancierNummer ?? '',
+                        'mobiel' => $l->Mobiel ?? '',
+                        'isActief' => (bool) $l->IsActief,
+                    ];
+                })
+                ->values()
+                ->all();
+
+            return [
+                'data' => $items,
+                'pagination' => [
+                    'currentPage' => $page,
+                    'lastPage' => $lastPage,
+                    'perPage' => $perPage,
+                    'total' => $total,
+                ],
+            ];
+        }
+    }
+
+    /**
+     * BE-opdracht 03 - Wireframe-03 & Wireframe-04:
+     * Ophalen van alle leverancier- en contactgegevens.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function getLeverancierDetails(int $leverancierId): ?array
+    {
+        try {
+            $pdo = $this->getPdo();
+            $stmt = $pdo->prepare('CALL spGetLeverancierDetailsById(?)');
+            $stmt->execute([$leverancierId]);
+            $row = $stmt->fetch(PDO::FETCH_OBJ);
+            $stmt->closeCursor();
+
+            if (! $row) {
+                return null;
+            }
+
+            return [
+                'id' => (int) $row->Id,
+                'naam' => (string) $row->Naam,
+                'contactPersoon' => (string) ($row->ContactPersoon ?? ''),
+                'leverancierNummer' => (string) ($row->LeverancierNummer ?? ''),
+                'mobiel' => (string) ($row->Mobiel ?? ''),
+                'contactId' => $row->ContactId !== null ? (int) $row->ContactId : null,
+                'isActief' => (bool) $row->IsActief,
+                'straat' => (string) ($row->Straat ?? ''),
+                'huisnummer' => (string) ($row->Huisnummer ?? ''),
+                'postcode' => (string) ($row->Postcode ?? ''),
+                'stad' => (string) ($row->Stad ?? ''),
+            ];
+        } catch (\Throwable $e) {
+            $l = Leverancier::with('contact')->find($leverancierId);
+            if (! $l) {
+                return null;
+            }
+
+            return [
+                'id' => $l->Id,
+                'naam' => $l->Naam,
+                'contactPersoon' => $l->ContactPersoon ?? '',
+                'leverancierNummer' => $l->LeverancierNummer ?? '',
+                'mobiel' => $l->Mobiel ?? '',
+                'contactId' => $l->ContactId,
+                'isActief' => (bool) $l->IsActief,
+                'straat' => $l->contact?->Straat ?? '',
+                'huisnummer' => $l->contact?->Huisnummer ?? '',
+                'postcode' => $l->contact?->Postcode ?? '',
+                'stad' => $l->contact?->Stad ?? '',
+            ];
+        }
+    }
+
+    /**
+     * BE-opdracht 03 - Scenario 01 & Scenario 02:
+     * Leverancier- en contactgegevens wijzigen.
+     * Controleert IsActief: bij IsActief = 0 wordt een technische storing gemeld.
+     *
+     * @param  array<string, string>  $data
+     * @return array{success: bool, message: string}
+     */
+    public function updateLeverancierDetails(int $leverancierId, array $data): array
+    {
+        try {
+            $pdo = $this->getPdo();
+            $stmt = $pdo->prepare('CALL spUpdateLeverancierDetails(?, ?, ?, ?, ?, ?, ?, ?, ?)');
+            $stmt->execute([
+                $leverancierId,
+                $data['naam'],
+                $data['contactPersoon'],
+                $data['leverancierNummer'],
+                $data['mobiel'],
+                $data['straat'],
+                $data['huisnummer'],
+                $data['postcode'],
+                $data['stad'],
+            ]);
+            $res = $stmt->fetch(PDO::FETCH_OBJ);
+            $stmt->closeCursor();
+
+            if ($res) {
+                return [
+                    'success' => (bool) ($res->Success ?? false),
+                    'message' => (string) ($res->Message ?? ''),
+                ];
+            }
+        } catch (\Throwable $e) {
+            // Val terug op PDO/Eloquent fallback
+        }
+
+        $leverancier = Leverancier::find($leverancierId);
+        if (! $leverancier) {
+            return [
+                'success' => false,
+                'message' => 'Leverancier niet gevonden.',
+            ];
+        }
+
+        // Scenario 02: Technische storing als IsActief op 0/false staat (De Bron)
+        if (! $leverancier->IsActief) {
+            return [
+                'success' => false,
+                'message' => 'Door een technische storing is het niet mogelijk de wijziging door te voeren. Probeer het op een later moment nog eens.',
+            ];
+        }
+
+        $leverancier->Naam = $data['naam'];
+        $leverancier->ContactPersoon = $data['contactPersoon'];
+        $leverancier->LeverancierNummer = $data['leverancierNummer'];
+        $leverancier->Mobiel = $data['mobiel'];
+        $leverancier->save();
+
+        if ($leverancier->ContactId) {
+            $contact = Contact::find($leverancier->ContactId);
+            if ($contact) {
+                $contact->Straat = $data['straat'];
+                $contact->Huisnummer = $data['huisnummer'];
+                $contact->Postcode = $data['postcode'];
+                $contact->Stad = $data['stad'];
+                $contact->save();
+            }
+        }
+
+        return [
+            'success' => true,
+            'message' => 'De wijzigingen zijn doorgevoerd',
         ];
     }
 }
