@@ -17,16 +17,102 @@ class LeverancierController extends Controller
         $this->leverancierRepository = $leverancierRepository;
     }
 
-    public function index(): Response
+    /**
+     * Opdracht 02: Overzicht leveranciers met aantal verschillende producten (server-side pagination, max 4 per pagina).
+     */
+    public function index(Request $request): Response
     {
-        $leveranciers = $this->leverancierRepository->getLeveranciersOverzicht();
+        $allLeveranciers = $this->leverancierRepository->getLeveranciersOverzicht();
+        $perPage = 4;
+        $total = count($allLeveranciers);
+        $lastPage = max(1, (int) ceil($total / $perPage));
+        $page = max(1, min((int) $request->query('page', 1), $lastPage));
+        $paged = array_slice($allLeveranciers, ($page - 1) * $perPage, $perPage);
 
         return Inertia::render('Leverancier/Overzicht', [
-            'leveranciers' => $leveranciers,
+            'leveranciers' => $paged,
+            'pagination' => [
+                'currentPage' => $page,
+                'lastPage' => $lastPage,
+                'perPage' => $perPage,
+                'total' => $total,
+            ],
         ]);
     }
 
-    public function geleverdeProducten(int $leverancierId): Response|RedirectResponse
+    /**
+     * Opdracht 03 - Wireframe-02: Overzicht leveranciers voor Wijzigen Leveranciers
+     * Server-side pagination met maximaal 4 records per pagina.
+     */
+    public function wijzigenIndex(Request $request): Response
+    {
+        $page = max(1, (int) $request->query('page', 1));
+        $result = $this->leverancierRepository->getLeveranciersPaginated($page, 4);
+
+        return Inertia::render('Leverancier/WijzigenOverzicht', [
+            'leveranciers' => $result['data'],
+            'pagination' => $result['pagination'],
+        ]);
+    }
+
+    /**
+     * Opdracht 03 - Wireframe-03: Leverancier Details pagina.
+     */
+    public function details(int $leverancierId): Response|RedirectResponse
+    {
+        $leverancier = $this->leverancierRepository->getLeverancierDetails($leverancierId);
+
+        if (! $leverancier) {
+            return redirect()->route('leveranciers.wijzigen.index');
+        }
+
+        return Inertia::render('Leverancier/Details', [
+            'leverancier' => $leverancier,
+        ]);
+    }
+
+    /**
+     * Opdracht 03 - Wireframe-04: Wijzig Leveranciergegevens formulier.
+     */
+    public function edit(int $leverancierId): Response|RedirectResponse
+    {
+        $leverancier = $this->leverancierRepository->getLeverancierDetails($leverancierId);
+
+        if (! $leverancier) {
+            return redirect()->route('leveranciers.wijzigen.index');
+        }
+
+        return Inertia::render('Leverancier/Wijzig', [
+            'leverancier' => $leverancier,
+        ]);
+    }
+
+    /**
+     * Opdracht 03 - Scenario 01 & Scenario 02: Opslaan gewijzigde leveranciergegevens.
+     */
+    public function update(Request $request, int $leverancierId): RedirectResponse
+    {
+        $validated = $request->validate([
+            'naam' => ['required', 'string', 'max:100'],
+            'contactPersoon' => ['required', 'string', 'max:100'],
+            'leverancierNummer' => ['required', 'string', 'max:20'],
+            'mobiel' => ['required', 'string', 'max:15'],
+            'straat' => ['required', 'string', 'max:100'],
+            'huisnummer' => ['required', 'string', 'max:10'],
+            'postcode' => ['required', 'string', 'max:10'],
+            'stad' => ['required', 'string', 'max:100'],
+        ]);
+
+        $result = $this->leverancierRepository->updateLeverancierDetails($leverancierId, $validated);
+
+        if (! $result['success']) {
+            return back()->with('errorMessage', $result['message']);
+        }
+
+        return back()->with('successMessage', $result['message']);
+    }
+
+    public function geleverdeProducten(int $leverancierId, Request $request): Response|RedirectResponse
     {
         $leverancier = $this->leverancierRepository->getLeverancierById($leverancierId);
 
@@ -34,7 +120,12 @@ class LeverancierController extends Controller
             return redirect()->route('leveranciers.index');
         }
 
-        $producten = $this->leverancierRepository->getGeleverdeProducten($leverancierId);
+        $allProducten = $this->leverancierRepository->getGeleverdeProducten($leverancierId);
+        $perPage = 4;
+        $total = count($allProducten);
+        $lastPage = max(1, (int) ceil($total / $perPage));
+        $page = max(1, min((int) $request->query('page', 1), $lastPage));
+        $pagedProducten = array_slice($allProducten, ($page - 1) * $perPage, $perPage);
 
         return Inertia::render('Leverancier/GeleverdeProducten', [
             'leverancier' => [
@@ -44,7 +135,13 @@ class LeverancierController extends Controller
                 'leverancierNummer' => $leverancier['LeverancierNummer'] ?? '',
                 'mobiel' => $leverancier['Mobiel'] ?? '',
             ],
-            'producten' => $producten,
+            'producten' => $pagedProducten,
+            'pagination' => [
+                'currentPage' => $page,
+                'lastPage' => $lastPage,
+                'perPage' => $perPage,
+                'total' => $total,
+            ],
         ]);
     }
 

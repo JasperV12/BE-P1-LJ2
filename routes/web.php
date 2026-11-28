@@ -30,11 +30,17 @@ Route::middleware('auth')->group(function () {
     Route::get('/magazijn/leveringsinfo/{productId}', [MagazijnController::class, 'leveringsInfo'])->name('magazijn.leveringsinfo');
     Route::get('/magazijn/allergeeninfo/{productId}', [MagazijnController::class, 'allergeenInfo'])->name('magazijn.allergeeninfo');
 
-    // Leveranciers
+    // Opdracht 02: Leveranciers & Leveringen
     Route::get('/leveranciers', [LeverancierController::class, 'index'])->name('leveranciers.index');
     Route::get('/leveranciers/{leverancierId}/producten', [LeverancierController::class, 'geleverdeProducten'])->name('leveranciers.producten');
     Route::get('/leveranciers/{leverancierId}/producten/{productId}/levering', [LeverancierController::class, 'leveringProductForm'])->name('leveranciers.levering.create');
     Route::post('/leveranciers/{leverancierId}/producten/{productId}/levering', [LeverancierController::class, 'storeLevering'])->name('leveranciers.levering.store');
+
+    // Opdracht 03: Wijzigen Leveranciers
+    Route::get('/leveranciers/wijzigen', [LeverancierController::class, 'wijzigenIndex'])->name('leveranciers.wijzigen.index');
+    Route::get('/leveranciers/{leverancierId}/details', [LeverancierController::class, 'details'])->name('leveranciers.details');
+    Route::get('/leveranciers/{leverancierId}/wijzig', [LeverancierController::class, 'edit'])->name('leveranciers.edit');
+    Route::put('/leveranciers/{leverancierId}', [LeverancierController::class, 'update'])->name('leveranciers.update');
 });
 
 require __DIR__.'/auth.php';

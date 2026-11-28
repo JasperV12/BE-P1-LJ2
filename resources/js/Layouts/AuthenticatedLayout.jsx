@@ -38,9 +38,15 @@ export default function AuthenticatedLayout({ header, children }) {
                                 </NavLink>
                                 <NavLink
                                     href={route('leveranciers.index')}
-                                    active={route().current('leveranciers.*')}
+                                    active={route().current('leveranciers.index') || route().current('leveranciers.producten') || route().current('leveranciers.levering.*')}
                                 >
                                     Overzicht Leveranciers
+                                </NavLink>
+                                <NavLink
+                                    href={route('leveranciers.wijzigen.index')}
+                                    active={route().current('leveranciers.wijzigen.*') || route().current('leveranciers.details') || route().current('leveranciers.edit') || route().current('leveranciers.update')}
+                                >
+                                    Wijzigen Leveranciers
                                 </NavLink>
                             </div>
                         </div>
@@ -154,9 +160,15 @@ export default function AuthenticatedLayout({ header, children }) {
                         </ResponsiveNavLink>
                         <ResponsiveNavLink
                             href={route('leveranciers.index')}
-                            active={route().current('leveranciers.*')}
+                            active={route().current('leveranciers.index') || route().current('leveranciers.producten') || route().current('leveranciers.levering.*')}
                         >
                             Overzicht Leveranciers
+                        </ResponsiveNavLink>
+                        <ResponsiveNavLink
+                            href={route('leveranciers.wijzigen.index')}
+                            active={route().current('leveranciers.wijzigen.*') || route().current('leveranciers.details') || route().current('leveranciers.edit') || route().current('leveranciers.update')}
+                        >
+                            Wijzigen Leveranciers
                         </ResponsiveNavLink>
                     </div>
 

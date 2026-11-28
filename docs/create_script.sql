@@ -3,7 +3,7 @@
 -- **********************************************************************************
 -- Version       Date:           Author:                     Description:
 -- *******       **********      ****************            ******************
--- 01            30-09-2026      Jasper                      BE Opdracht 02 - Magazijn Jamin
+-- 02            28-11-2026      Jasper                      BE Opdracht 03 - Magazijn Jamin (7 tabellen)
 -- **********************************************************************************/
 
 DROP DATABASE IF EXISTS `jamin`;
@@ -13,15 +13,11 @@ USE `jamin`;
 -- Step: 02
 -- Goal: Create table Product
 -- **********************************************************************************
--- Version       Date:           Author:                     Description:
--- *******       **********      ****************            ******************
--- 01            30-09-2026      Jasper                      New
--- **********************************************************************************/
-
 DROP TABLE IF EXISTS `ProductPerLeverancier`;
 DROP TABLE IF EXISTS `ProductPerAllergeen`;
 DROP TABLE IF EXISTS `Magazijn`;
 DROP TABLE IF EXISTS `Leverancier`;
+DROP TABLE IF EXISTS `Contact`;
 DROP TABLE IF EXISTS `Allergeen`;
 DROP TABLE IF EXISTS `Product`;
 
@@ -31,7 +27,7 @@ CREATE TABLE `Product`
     `Naam` VARCHAR(100) NOT NULL,
     `Barcode` VARCHAR(13) NOT NULL,
     `IsActief` BIT NOT NULL DEFAULT 1,
-    `Opmerking` VARCHAR(255) NULL DEFAULT NULL,
+    `Opmerking` VARCHAR(250) NULL DEFAULT NULL,
     `DatumAangemaakt` DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
     `DatumGewijzigd` DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
     CONSTRAINT `PK_Product_Id` PRIMARY KEY (`Id`),
@@ -41,11 +37,6 @@ CREATE TABLE `Product`
 -- Step: 03
 -- Goal: Fill table Product with data
 -- **********************************************************************************
--- Version       Date:           Author:                     Description:
--- *******       **********      ****************            ******************
--- 01            30-09-2026      Jasper                      New (Winegums IsActief = 0)
--- **********************************************************************************/
-
 INSERT INTO `Product` (`Id`, `Naam`, `Barcode`, `IsActief`, `Opmerking`, `DatumAangemaakt`, `DatumGewijzigd`) VALUES
     (1, 'Mintnopjes', '8719587231278', 1, NULL, SYSDATE(6), SYSDATE(6)),
     (2, 'Schoolkrijt', '8719587326713', 1, NULL, SYSDATE(6), SYSDATE(6)),
@@ -64,18 +55,13 @@ INSERT INTO `Product` (`Id`, `Naam`, `Barcode`, `IsActief`, `Opmerking`, `DatumA
 -- Step: 04
 -- Goal: Create table Allergeen
 -- **********************************************************************************
--- Version       Date:           Author:                     Description:
--- *******       **********      ****************            ******************
--- 01            30-09-2026      Jasper                      New
--- **********************************************************************************/
-
 CREATE TABLE `Allergeen`
 (
     `Id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
     `Naam` VARCHAR(50) NOT NULL,
-    `Omschrijving` VARCHAR(255) NOT NULL,
+    `Omschrijving` VARCHAR(250) NOT NULL,
     `IsActief` BIT NOT NULL DEFAULT 1,
-    `Opmerking` VARCHAR(255) NULL DEFAULT NULL,
+    `Opmerking` VARCHAR(250) NULL DEFAULT NULL,
     `DatumAangemaakt` DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
     `DatumGewijzigd` DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
     CONSTRAINT `PK_Allergeen_Id` PRIMARY KEY (`Id`)
@@ -84,11 +70,6 @@ CREATE TABLE `Allergeen`
 -- Step: 05
 -- Goal: Fill table Allergeen with data
 -- **********************************************************************************
--- Version       Date:           Author:                     Description:
--- *******       **********      ****************            ******************
--- 01            30-09-2026      Jasper                      New
--- **********************************************************************************/
-
 INSERT INTO `Allergeen` (`Id`, `Naam`, `Omschrijving`, `IsActief`, `Opmerking`, `DatumAangemaakt`, `DatumGewijzigd`) VALUES
     (1, 'Gluten', 'Dit product bevat gluten', 1, NULL, SYSDATE(6), SYSDATE(6)),
     (2, 'Gelatine', 'Dit product bevat gelatine', 1, NULL, SYSDATE(6), SYSDATE(6)),
@@ -97,13 +78,36 @@ INSERT INTO `Allergeen` (`Id`, `Naam`, `Omschrijving`, `IsActief`, `Opmerking`, 
     (5, 'Soja', 'Dit product bevat soja', 1, NULL, SYSDATE(6), SYSDATE(6));
 
 -- Step: 06
--- Goal: Create table Leverancier
+-- Goal: Create table Contact (BE-opdracht 03)
 -- **********************************************************************************
--- Version       Date:           Author:                     Description:
--- *******       **********      ****************            ******************
--- 01            30-09-2026      Jasper                      New
--- **********************************************************************************/
+CREATE TABLE `Contact`
+(
+    `Id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `Straat` VARCHAR(100) NOT NULL,
+    `Huisnummer` VARCHAR(10) NOT NULL,
+    `Postcode` VARCHAR(10) NOT NULL,
+    `Stad` VARCHAR(100) NOT NULL,
+    `IsActief` BIT NOT NULL DEFAULT 1,
+    `Opmerking` VARCHAR(250) NULL DEFAULT NULL,
+    `DatumAangemaakt` DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+    `DatumGewijzigd` DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
+    CONSTRAINT `PK_Contact_Id` PRIMARY KEY (`Id`)
+) ENGINE=InnoDB;
 
+-- Step: 07
+-- Goal: Fill table Contact with data
+-- **********************************************************************************
+INSERT INTO `Contact` (`Id`, `Straat`, `Huisnummer`, `Postcode`, `Stad`, `IsActief`, `Opmerking`, `DatumAangemaakt`, `DatumGewijzigd`) VALUES
+    (1, 'Van Gilslaan', '34', '1045CB', 'Hilvarenbeek', 1, NULL, SYSDATE(6), SYSDATE(6)),
+    (2, 'Den Dolderpad', '2', '1067RC', 'Utrecht', 1, NULL, SYSDATE(6), SYSDATE(6)),
+    (3, 'Fredo Raalteweg', '257', '1236OP', 'Nijmegen', 1, NULL, SYSDATE(6), SYSDATE(6)),
+    (4, 'Bertrand Russellhof', '21', '2034AP', 'Den Haag', 1, NULL, SYSDATE(6), SYSDATE(6)),
+    (5, 'Leon van Bonstraat', '213', '145XC', 'Lunteren', 1, NULL, SYSDATE(6), SYSDATE(6)),
+    (6, 'Bea van Lingenlaan', '234', '2197FG', 'Sint Pancras', 1, NULL, SYSDATE(6), SYSDATE(6));
+
+-- Step: 08
+-- Goal: Create table Leverancier (met ContactId FK)
+-- **********************************************************************************
 CREATE TABLE `Leverancier`
 (
     `Id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -111,38 +115,31 @@ CREATE TABLE `Leverancier`
     `ContactPersoon` VARCHAR(100) NOT NULL,
     `LeverancierNummer` VARCHAR(20) NOT NULL,
     `Mobiel` VARCHAR(15) NOT NULL,
+    `ContactId` INT UNSIGNED NULL DEFAULT NULL,
     `IsActief` BIT NOT NULL DEFAULT 1,
-    `Opmerking` VARCHAR(255) NULL DEFAULT NULL,
+    `Opmerking` VARCHAR(250) NULL DEFAULT NULL,
     `DatumAangemaakt` DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
     `DatumGewijzigd` DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
     CONSTRAINT `PK_Leverancier_Id` PRIMARY KEY (`Id`),
-    CONSTRAINT `UQ_Leverancier_LeverancierNummer` UNIQUE (`LeverancierNummer`)
+    CONSTRAINT `UQ_Leverancier_LeverancierNummer` UNIQUE (`LeverancierNummer`),
+    CONSTRAINT `FK_Leverancier_ContactId_Contact_Id`
+        FOREIGN KEY (`ContactId`) REFERENCES `Contact` (`Id`)
 ) ENGINE=InnoDB;
 
--- Step: 07
--- Goal: Fill table Leverancier with data
+-- Step: 09
+-- Goal: Fill table Leverancier with data (De Bron IsActief = 0 voor Scenario 02)
 -- **********************************************************************************
--- Version       Date:           Author:                     Description:
--- *******       **********      ****************            ******************
--- 01            30-09-2026      Jasper                      New (Quality Street toegevoegd)
--- **********************************************************************************/
+INSERT INTO `Leverancier` (`Id`, `Naam`, `ContactPersoon`, `LeverancierNummer`, `Mobiel`, `ContactId`, `IsActief`, `Opmerking`, `DatumAangemaakt`, `DatumGewijzigd`) VALUES
+    (1, 'Venco', 'Bert van Linge', 'L1029384719', '06-28493827', 1, 1, NULL, SYSDATE(6), SYSDATE(6)),
+    (2, 'Astra Sweets', 'Jasper del Monte', 'L1029284315', '06-39398734', 2, 1, NULL, SYSDATE(6), SYSDATE(6)),
+    (3, 'Haribo', 'Sven Stalman', 'L1029324748', '06-24383291', 3, 1, NULL, SYSDATE(6), SYSDATE(6)),
+    (4, 'Basset', 'Joyce Stelterberg', 'L1023845773', '06-48293823', 4, 1, NULL, SYSDATE(6), SYSDATE(6)),
+    (5, 'De Bron', 'Remco Veenstra', 'L1023857736', '06-34291234', 5, 0, 'Technische storing bij wijzigen', SYSDATE(6), SYSDATE(6)),
+    (6, 'Quality Street', 'Johan Nooij', 'L1029234586', '06-23458456', 6, 1, NULL, SYSDATE(6), SYSDATE(6));
 
-INSERT INTO `Leverancier` (`Id`, `Naam`, `ContactPersoon`, `LeverancierNummer`, `Mobiel`, `IsActief`, `Opmerking`, `DatumAangemaakt`, `DatumGewijzigd`) VALUES
-    (1, 'Venco', 'Bert van Linge', 'L1029384719', '06-28493827', 1, NULL, SYSDATE(6), SYSDATE(6)),
-    (2, 'Astra Sweets', 'Jasper del Monte', 'L1029284315', '06-39398734', 1, NULL, SYSDATE(6), SYSDATE(6)),
-    (3, 'Haribo', 'Sven Stalman', 'L1029324748', '06-24383291', 1, NULL, SYSDATE(6), SYSDATE(6)),
-    (4, 'Basset', 'Joyce Stelterberg', 'L1023845773', '06-48293823', 1, NULL, SYSDATE(6), SYSDATE(6)),
-    (5, 'De Bron', 'Remco Veenstra', 'L1023857736', '06-34291234', 1, NULL, SYSDATE(6), SYSDATE(6)),
-    (6, 'Quality Street', 'Johan Nooij', 'L1029234586', '06-23458456', 1, NULL, SYSDATE(6), SYSDATE(6));
-
--- Step: 08
+-- Step: 10
 -- Goal: Create table Magazijn
 -- **********************************************************************************
--- Version       Date:           Author:                     Description:
--- *******       **********      ****************            ******************
--- 01            30-09-2026      Jasper                      New
--- **********************************************************************************/
-
 CREATE TABLE `Magazijn`
 (
     `Id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -150,7 +147,7 @@ CREATE TABLE `Magazijn`
     `VerpakkingsEenheid` DECIMAL(4,1) NOT NULL,
     `AantalAanwezig` INT UNSIGNED NULL,
     `IsActief` BIT NOT NULL DEFAULT 1,
-    `Opmerking` VARCHAR(255) NULL DEFAULT NULL,
+    `Opmerking` VARCHAR(250) NULL DEFAULT NULL,
     `DatumAangemaakt` DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
     `DatumGewijzigd` DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
     CONSTRAINT `PK_Magazijn_Id` PRIMARY KEY (`Id`),
@@ -159,14 +156,9 @@ CREATE TABLE `Magazijn`
         FOREIGN KEY (`ProductId`) REFERENCES `Product` (`Id`)
 ) ENGINE=InnoDB;
 
--- Step: 09
+-- Step: 11
 -- Goal: Fill table Magazijn with data
 -- **********************************************************************************
--- Version       Date:           Author:                     Description:
--- *******       **********      ****************            ******************
--- 01            30-09-2026      Jasper                      New
--- **********************************************************************************/
-
 INSERT INTO `Magazijn` (`Id`, `ProductId`, `VerpakkingsEenheid`, `AantalAanwezig`, `IsActief`, `Opmerking`, `DatumAangemaakt`, `DatumGewijzigd`) VALUES
     (1, 1, 5.0, 453, 1, NULL, SYSDATE(6), SYSDATE(6)),
     (2, 2, 2.5, 400, 1, NULL, SYSDATE(6), SYSDATE(6)),
@@ -182,21 +174,16 @@ INSERT INTO `Magazijn` (`Id`, `ProductId`, `VerpakkingsEenheid`, `AantalAanwezig
     (12, 12, 1.0, 467, 1, NULL, SYSDATE(6), SYSDATE(6)),
     (13, 13, 5.0, 20, 1, NULL, SYSDATE(6), SYSDATE(6));
 
--- Step: 10
+-- Step: 12
 -- Goal: Create table ProductPerAllergeen
 -- **********************************************************************************
--- Version       Date:           Author:                     Description:
--- *******       **********      ****************            ******************
--- 01            30-09-2026      Jasper                      New
--- **********************************************************************************/
-
 CREATE TABLE `ProductPerAllergeen`
 (
     `Id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
     `ProductId` INT UNSIGNED NOT NULL,
     `AllergeenId` INT UNSIGNED NOT NULL,
     `IsActief` BIT NOT NULL DEFAULT 1,
-    `Opmerking` VARCHAR(255) NULL DEFAULT NULL,
+    `Opmerking` VARCHAR(250) NULL DEFAULT NULL,
     `DatumAangemaakt` DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
     `DatumGewijzigd` DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
     CONSTRAINT `PK_ProductPerAllergeen_Id` PRIMARY KEY (`Id`),
@@ -207,14 +194,9 @@ CREATE TABLE `ProductPerAllergeen`
         FOREIGN KEY (`AllergeenId`) REFERENCES `Allergeen` (`Id`)
 ) ENGINE=InnoDB;
 
--- Step: 11
+-- Step: 13
 -- Goal: Fill table ProductPerAllergeen with data
 -- **********************************************************************************
--- Version       Date:           Author:                     Description:
--- *******       **********      ****************            ******************
--- 01            30-09-2026      Jasper                      New
--- **********************************************************************************/
-
 INSERT INTO `ProductPerAllergeen` (`Id`, `ProductId`, `AllergeenId`, `IsActief`, `Opmerking`, `DatumAangemaakt`, `DatumGewijzigd`) VALUES
     (1, 1, 2, 1, NULL, SYSDATE(6), SYSDATE(6)),
     (2, 1, 1, 1, NULL, SYSDATE(6), SYSDATE(6)),
@@ -229,14 +211,9 @@ INSERT INTO `ProductPerAllergeen` (`Id`, `ProductId`, `AllergeenId`, `IsActief`,
     (11, 13, 4, 1, NULL, SYSDATE(6), SYSDATE(6)),
     (12, 13, 5, 1, NULL, SYSDATE(6), SYSDATE(6));
 
--- Step: 12
+-- Step: 14
 -- Goal: Create table ProductPerLeverancier
 -- **********************************************************************************
--- Version       Date:           Author:                     Description:
--- *******       **********      ****************            ******************
--- 01            30-09-2026      Jasper                      New
--- **********************************************************************************/
-
 CREATE TABLE `ProductPerLeverancier`
 (
     `Id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -246,7 +223,7 @@ CREATE TABLE `ProductPerLeverancier`
     `Aantal` INT UNSIGNED NOT NULL,
     `DatumEerstVolgendeLevering` DATE NULL,
     `IsActief` BIT NOT NULL DEFAULT 1,
-    `Opmerking` VARCHAR(255) NULL DEFAULT NULL,
+    `Opmerking` VARCHAR(250) NULL DEFAULT NULL,
     `DatumAangemaakt` DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
     `DatumGewijzigd` DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
     CONSTRAINT `PK_ProductPerLeverancier_Id` PRIMARY KEY (`Id`),
@@ -256,46 +233,35 @@ CREATE TABLE `ProductPerLeverancier`
         FOREIGN KEY (`ProductId`) REFERENCES `Product` (`Id`)
 ) ENGINE=InnoDB;
 
--- Step: 13
+-- Step: 15
 -- Goal: Fill table ProductPerLeverancier with data
 -- **********************************************************************************
--- Version       Date:           Author:                     Description:
--- *******       **********      ****************            ******************
--- 01            30-09-2026      Jasper                      New (data conform specificatie)
--- **********************************************************************************/
-
 INSERT INTO `ProductPerLeverancier`
     (`Id`, `LeverancierId`, `ProductId`, `DatumLevering`, `Aantal`, `DatumEerstVolgendeLevering`, `IsActief`, `Opmerking`, `DatumAangemaakt`, `DatumGewijzigd`)
 VALUES
-    (1, 1, 1, '2024-11-09', 23, '2024-11-16', 1, NULL, SYSDATE(6), SYSDATE(6)),
-    (2, 1, 1, '2024-11-18', 21, '2024-11-25', 1, NULL, SYSDATE(6), SYSDATE(6)),
-    (3, 1, 2, '2024-11-09', 12, '2024-11-16', 1, NULL, SYSDATE(6), SYSDATE(6)),
-    (4, 1, 3, '2024-11-10', 11, '2024-11-17', 1, NULL, SYSDATE(6), SYSDATE(6)),
-    (5, 2, 4, '2024-11-14', 16, '2024-11-21', 1, NULL, SYSDATE(6), SYSDATE(6)),
-    (6, 2, 4, '2024-11-21', 23, '2024-11-28', 1, NULL, SYSDATE(6), SYSDATE(6)),
-    (7, 2, 5, '2024-11-14', 45, '2024-11-21', 1, NULL, SYSDATE(6), SYSDATE(6)),
-    (8, 2, 6, '2024-11-14', 30, '2024-11-21', 1, NULL, SYSDATE(6), SYSDATE(6)),
-    (9, 3, 7, '2024-11-12', 12, '2024-11-19', 1, NULL, SYSDATE(6), SYSDATE(6)),
-    (10, 3, 7, '2024-11-19', 23, '2024-11-26', 1, NULL, SYSDATE(6), SYSDATE(6)),
-    (11, 3, 8, '2024-11-10', 12, '2024-11-17', 1, NULL, SYSDATE(6), SYSDATE(6)),
-    (12, 3, 9, '2024-11-11', 1, '2024-11-18', 1, NULL, SYSDATE(6), SYSDATE(6)),
-    (13, 4, 10, '2024-11-16', 24, '2024-11-30', 1, NULL, SYSDATE(6), SYSDATE(6)),
-    (14, 5, 11, '2024-11-10', 47, '2024-11-17', 1, NULL, SYSDATE(6), SYSDATE(6)),
-    (15, 5, 11, '2024-11-19', 60, '2024-11-26', 1, NULL, SYSDATE(6), SYSDATE(6)),
-    (16, 5, 12, '2024-11-11', 45, NULL, 1, NULL, SYSDATE(6), SYSDATE(6)),
-    (17, 5, 13, '2024-11-12', 23, NULL, 1, NULL, SYSDATE(6), SYSDATE(6));
+    (1, 1, 1, '2023-04-09', 23, '2023-04-16', 1, NULL, SYSDATE(6), SYSDATE(6)),
+    (2, 1, 1, '2023-04-18', 21, '2023-04-25', 1, NULL, SYSDATE(6), SYSDATE(6)),
+    (3, 1, 2, '2023-04-09', 12, '2023-04-16', 1, NULL, SYSDATE(6), SYSDATE(6)),
+    (4, 1, 3, '2023-04-10', 11, '2023-04-17', 1, NULL, SYSDATE(6), SYSDATE(6)),
+    (5, 2, 4, '2023-04-14', 16, '2023-04-21', 1, NULL, SYSDATE(6), SYSDATE(6)),
+    (6, 2, 4, '2023-04-21', 23, '2023-04-28', 1, NULL, SYSDATE(6), SYSDATE(6)),
+    (7, 2, 5, '2023-04-14', 45, '2023-04-21', 1, NULL, SYSDATE(6), SYSDATE(6)),
+    (8, 2, 6, '2023-04-14', 30, '2023-04-21', 1, NULL, SYSDATE(6), SYSDATE(6)),
+    (9, 3, 7, '2023-04-12', 12, '2023-04-19', 1, NULL, SYSDATE(6), SYSDATE(6)),
+    (10, 3, 7, '2023-04-19', 23, '2023-04-26', 1, NULL, SYSDATE(6), SYSDATE(6)),
+    (11, 3, 8, '2023-04-10', 12, '2023-04-17', 1, NULL, SYSDATE(6), SYSDATE(6)),
+    (12, 3, 9, '2023-04-11', 1, '2023-04-18', 1, NULL, SYSDATE(6), SYSDATE(6)),
+    (13, 4, 10, '2023-04-16', 24, '2023-04-30', 1, NULL, SYSDATE(6), SYSDATE(6)),
+    (14, 5, 11, '2023-04-10', 47, '2023-04-17', 1, NULL, SYSDATE(6), SYSDATE(6)),
+    (15, 5, 11, '2023-04-19', 60, '2023-04-26', 1, NULL, SYSDATE(6), SYSDATE(6)),
+    (16, 5, 12, '2023-04-11', 45, NULL, 1, NULL, SYSDATE(6), SYSDATE(6)),
+    (17, 5, 13, '2023-04-12', 23, NULL, 1, NULL, SYSDATE(6), SYSDATE(6));
 
--- Step: 14
--- Goal: Create Stored Procedures for User Story 01 & User Story 02
+-- Step: 16
+-- Goal: Create Stored Procedures (Opdracht 02 + Opdracht 03)
 -- **********************************************************************************
--- Version       Date:           Author:                     Description:
--- *******       **********      ****************            ******************
--- 01            30-09-2026      Jasper                      New Stored Procedures
--- **********************************************************************************/
-
 DELIMITER $$
 
--- Procedure 1: Overzicht van alle leveranciers gesorteerd op aantal verschillende producten aflopend
 DROP PROCEDURE IF EXISTS `spGetLeveranciersOverzicht`$$
 CREATE PROCEDURE `spGetLeveranciersOverzicht`()
 BEGIN
@@ -312,7 +278,6 @@ BEGIN
     ORDER BY AantalVerschillendeProducten DESC, l.Naam ASC;
 END$$
 
--- Procedure 2: Geleverde verschillende producten van een leverancier gesorteerd op Aantal in Magazijn aflopend
 DROP PROCEDURE IF EXISTS `spGetGeleverdeProductenByLeverancier`$$
 CREATE PROCEDURE `spGetGeleverdeProductenByLeverancier`(IN p_LeverancierId INT UNSIGNED)
 BEGIN
@@ -331,7 +296,6 @@ BEGIN
     ORDER BY m.AantalAanwezig DESC;
 END$$
 
--- Procedure 3: Ophalen leveringsdetails voor het invoerscherm 'Levering Product' (Wireframe-04)
 DROP PROCEDURE IF EXISTS `spGetLeveringProductDetails`$$
 CREATE PROCEDURE `spGetLeveringProductDetails`(
     IN p_LeverancierId INT UNSIGNED,
@@ -354,7 +318,6 @@ BEGIN
     WHERE p.Id = p_ProductId;
 END$$
 
--- Procedure 4: Toevoegen van een nieuwe levering en bijwerken van de magazijnvoorraad
 DROP PROCEDURE IF EXISTS `spAddProductLevering`$$
 CREATE PROCEDURE `spAddProductLevering`(
     IN p_LeverancierId INT UNSIGNED,
@@ -373,19 +336,16 @@ BEGIN
     SELECT Naam INTO v_LeverancierNaam
     FROM Leverancier WHERE Id = p_LeverancierId;
 
-    -- Controleer of het product actief is
     IF v_IsActief = 0 THEN
         SELECT 
             0 AS Success, 
             CONCAT('Het product ', v_ProductNaam, ' van de leverancier ', v_LeverancierNaam, ' wordt niet meer geproduceerd') AS Message;
     ELSE
-        -- Magazijn voorraad verhogen
         UPDATE Magazijn
         SET AantalAanwezig = COALESCE(AantalAanwezig, 0) + p_Aantal,
             DatumGewijzigd = NOW(6)
         WHERE ProductId = p_ProductId;
 
-        -- Nieuwe levering registreren
         INSERT INTO ProductPerLeverancier
             (LeverancierId, ProductId, DatumLevering, Aantal, DatumEerstVolgendeLevering, IsActief, Opmerking, DatumAangemaakt, DatumGewijzigd)
         VALUES
@@ -394,6 +354,98 @@ BEGIN
         SELECT 
             1 AS Success, 
             'Levering succesvol toegevoegd' AS Message;
+    END IF;
+END$$
+
+DROP PROCEDURE IF EXISTS `spGetLeveranciersWijzigenOverzicht`$$
+CREATE PROCEDURE `spGetLeveranciersWijzigenOverzicht`(
+    IN p_Limit INT UNSIGNED,
+    IN p_Offset INT UNSIGNED
+)
+BEGIN
+    SELECT 
+        l.Id,
+        l.Naam,
+        l.ContactPersoon,
+        l.LeverancierNummer,
+        l.Mobiel,
+        l.IsActief,
+        (SELECT COUNT(*) FROM Leverancier) AS TotalCount
+    FROM Leverancier l
+    ORDER BY l.Id ASC
+    LIMIT p_Limit OFFSET p_Offset;
+END$$
+
+DROP PROCEDURE IF EXISTS `spGetLeverancierDetailsById`$$
+CREATE PROCEDURE `spGetLeverancierDetailsById`(IN p_LeverancierId INT UNSIGNED)
+BEGIN
+    SELECT 
+        l.Id,
+        l.Naam,
+        l.ContactPersoon,
+        l.LeverancierNummer,
+        l.Mobiel,
+        l.ContactId,
+        l.IsActief,
+        c.Straat,
+        c.Huisnummer,
+        c.Postcode,
+        c.Stad
+    FROM Leverancier l
+    LEFT JOIN Contact c ON l.ContactId = c.Id
+    WHERE l.Id = p_LeverancierId;
+END$$
+
+DROP PROCEDURE IF EXISTS `spUpdateLeverancierDetails`$$
+CREATE PROCEDURE `spUpdateLeverancierDetails`(
+    IN p_LeverancierId INT UNSIGNED,
+    IN p_Naam VARCHAR(100),
+    IN p_ContactPersoon VARCHAR(100),
+    IN p_LeverancierNummer VARCHAR(20),
+    IN p_Mobiel VARCHAR(15),
+    IN p_Straat VARCHAR(100),
+    IN p_Huisnummer VARCHAR(10),
+    IN p_Postcode VARCHAR(10),
+    IN p_Stad VARCHAR(100)
+)
+BEGIN
+    DECLARE v_IsActief BIT;
+    DECLARE v_ContactId INT UNSIGNED;
+
+    SELECT IsActief, ContactId INTO v_IsActief, v_ContactId
+    FROM Leverancier
+    WHERE Id = p_LeverancierId;
+
+    IF v_IsActief IS NULL THEN
+        SELECT 
+            0 AS Success,
+            'Leverancier niet gevonden.' AS Message;
+    ELSEIF v_IsActief = 0 THEN
+        SELECT 
+            0 AS Success,
+            'Door een technische storing is het niet mogelijk de wijziging door te voeren. Probeer het op een later moment nog eens.' AS Message;
+    ELSE
+        UPDATE Leverancier
+        SET Naam = p_Naam,
+            ContactPersoon = p_ContactPersoon,
+            LeverancierNummer = p_LeverancierNummer,
+            Mobiel = p_Mobiel,
+            DatumGewijzigd = NOW(6)
+        WHERE Id = p_LeverancierId;
+
+        IF v_ContactId IS NOT NULL THEN
+            UPDATE Contact
+            SET Straat = p_Straat,
+                Huisnummer = p_Huisnummer,
+                Postcode = p_Postcode,
+                Stad = p_Stad,
+                DatumGewijzigd = NOW(6)
+            WHERE Id = v_ContactId;
+        END IF;
+
+        SELECT 
+            1 AS Success,
+            'De wijzigingen zijn doorgevoerd' AS Message;
     END IF;
 END$$
 
