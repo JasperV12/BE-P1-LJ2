@@ -1,11 +1,21 @@
+import Pagination from '@/Components/Pagination';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, Link, router } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
 
-export default function LeveringsInfo({ product, leverancier, leveringen }) {
+export default function LeveringsInfo({
+    product,
+    leverancier,
+    leveringen,
+    pagination,
+}) {
     const [countdown, setCountdown] = useState(5);
 
     useEffect(() => {
+        if (pagination.lastPage > 1) {
+            return undefined;
+        }
+
         const timer = setInterval(() => {
             setCountdown((prev) => {
                 if (prev <= 1) {
@@ -18,7 +28,7 @@ export default function LeveringsInfo({ product, leverancier, leveringen }) {
         }, 1000);
 
         return () => clearInterval(timer);
-    }, []);
+    }, [pagination.lastPage]);
 
     return (
         <AuthenticatedLayout
@@ -77,6 +87,13 @@ export default function LeveringsInfo({ product, leverancier, leveringen }) {
                                     </dd>
                                 </div>
                             </dl>
+                        </div>
+                        <div className="p-6">
+                            <Pagination
+                                pagination={pagination}
+                                routeName="magazijn.leveringsinfo"
+                                routeParams={{ productId: product.id }}
+                            />
                         </div>
                     </div>
 

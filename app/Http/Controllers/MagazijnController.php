@@ -68,7 +68,7 @@ class MagazijnController extends Controller
         ]);
     }
 
-    public function leveringsInfo(int $productId): Response|RedirectResponse
+    public function leveringsInfo(int $productId, Request $request): Response|RedirectResponse
     {
         $product = Product::findOrFail($productId);
 
@@ -80,9 +80,18 @@ class MagazijnController extends Controller
 
         $leverancier = $eerstelevering->leverancier;
 
-        $leveringen = ProductPerLeverancier::where('LeverancierId', $leverancier->Id)
+        $query = ProductPerLeverancier::where('LeverancierId', $leverancier->Id)
             ->with('product')
             ->orderBy('DatumLevering', 'asc')
+            ->orderBy('Id', 'asc');
+        $perPage = 4;
+        $total = (clone $query)->count();
+        $lastPage = max(1, (int) ceil($total / $perPage));
+        $page = max(1, min((int) $request->query('page', 1), $lastPage));
+
+        $leveringen = $query
+            ->offset(($page - 1) * $perPage)
+            ->limit($perPage)
             ->get()
             ->map(function ($levering): array {
                 return [
@@ -106,17 +115,28 @@ class MagazijnController extends Controller
                 'mobiel' => $leverancier->Mobiel,
             ],
             'leveringen' => $leveringen,
+            'pagination' => [
+                'currentPage' => $page,
+                'lastPage' => $lastPage,
+                'perPage' => $perPage,
+                'total' => $total,
+            ],
         ]);
     }
 
-    public function allergeenInfo(int $productId): Response
+    public function allergeenInfo(int $productId, Request $request): Response
     {
-        $product = Product::with('allergenen')->findOrFail($productId);
+        $product = Product::findOrFail($productId);
+        $allergenenQuery = $product->allergenen()->orderBy('Allergeen.Naam');
+        $total = (clone $allergenenQuery)->count();
+        $perPage = 4;
+        $lastPage = max(1, (int) ceil($total / $perPage));
+        $page = max(1, min((int) $request->query('page', 1), $lastPage));
 
-        $allergenen = $product->allergenen
-            ->toBase()
-            ->sortBy('Naam')
-            ->values()
+        $allergenen = $allergenenQuery
+            ->offset(($page - 1) * $perPage)
+            ->limit($perPage)
+            ->get()
             ->map(function (Allergeen $allergeen): array {
                 return [
                     'id' => $allergeen->Id,
@@ -132,7 +152,13 @@ class MagazijnController extends Controller
                 'barcode' => $product->Barcode,
             ],
             'allergenen' => $allergenen,
-            'heeftAllergenen' => $allergenen->count() > 0,
+            'heeftAllergenen' => $total > 0,
+            'pagination' => [
+                'currentPage' => $page,
+                'lastPage' => $lastPage,
+                'perPage' => $perPage,
+                'total' => $total,
+            ],
         ]);
     }
 }

@@ -1,3 +1,4 @@
+import Pagination from '@/Components/Pagination';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, Link, router } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
@@ -6,6 +7,7 @@ export default function AllergeenInfo({
     product,
     allergenen,
     heeftAllergenen,
+    pagination,
 }) {
     const [countdown, setCountdown] = useState(5);
 
@@ -102,6 +104,13 @@ export default function AllergeenInfo({
                                         ))}
                                     </tbody>
                                 </table>
+                            </div>
+                            <div className="p-6">
+                                <Pagination
+                                    pagination={pagination}
+                                    routeName="magazijn.allergeeninfo"
+                                    routeParams={{ productId: product.id }}
+                                />
                             </div>
                         </div>
                     ) : (

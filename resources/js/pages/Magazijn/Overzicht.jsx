@@ -2,7 +2,12 @@ import Pagination from '@/Components/Pagination';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, Link } from '@inertiajs/react';
 
-export default function Overzicht({ magazijnItems, pagination, sort, direction }) {
+export default function Overzicht({
+    magazijnItems,
+    pagination,
+    sort,
+    direction,
+}) {
     const sortUrl = (field) =>
         route('magazijn.index', {
             sort: field,
@@ -33,16 +38,13 @@ export default function Overzicht({ magazijnItems, pagination, sort, direction }
                             <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
                                 <thead className="bg-gray-50 dark:bg-gray-700">
                                     <tr>
-                                        <th
-                                            className="cursor-pointer px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase hover:text-gray-700 dark:text-gray-300 dark:hover:text-gray-100"
-                                        >
+                                        <th className="cursor-pointer px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase hover:text-gray-700 dark:text-gray-300 dark:hover:text-gray-100">
                                             <Link href={sortUrl('barcode')}>
-                                                Barcode <SortIcon field="barcode" />
+                                                Barcode{' '}
+                                                <SortIcon field="barcode" />
                                             </Link>
                                         </th>
-                                        <th
-                                            className="cursor-pointer px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase hover:text-gray-700 dark:text-gray-300 dark:hover:text-gray-100"
-                                        >
+                                        <th className="cursor-pointer px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase hover:text-gray-700 dark:text-gray-300 dark:hover:text-gray-100">
                                             <Link href={sortUrl('naam')}>
                                                 Naam <SortIcon field="naam" />
                                             </Link>
