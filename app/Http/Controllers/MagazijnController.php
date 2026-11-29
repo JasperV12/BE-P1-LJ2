@@ -15,7 +15,31 @@ class MagazijnController extends Controller
 {
     public function index(Request $request): Response
     {
-        $allItems = Magazijn::with(['product.productPerAllergenen'])
+        $sortColumns = [
+            'naam' => 'Naam',
+            'barcode' => 'Barcode',
+        ];
+        $sortField = $request->query('sort', 'naam');
+        if (! is_string($sortField) || ! array_key_exists($sortField, $sortColumns)) {
+            $sortField = 'naam';
+        }
+        $sortColumn = $sortColumns[$sortField];
+        $sortDirection = $request->query('direction') === 'desc' ? 'desc' : 'asc';
+        $perPage = 4;
+
+        $query = Magazijn::with(['product.productPerAllergenen'])
+            ->orderBy(
+                Product::select($sortColumn)
+                    ->whereColumn('Product.Id', 'Magazijn.ProductId'),
+                $sortDirection
+            );
+        $total = (clone $query)->count();
+        $lastPage = max(1, (int) ceil($total / $perPage));
+        $page = max(1, min((int) $request->query('page', 1), $lastPage));
+
+        $items = $query
+            ->offset(($page - 1) * $perPage)
+            ->limit($perPage)
             ->get()
             ->map(function ($item): array {
                 return [
@@ -28,24 +52,19 @@ class MagazijnController extends Controller
                     'heeftAllergenen' => $item->product->productPerAllergenen->count() > 0,
                 ];
             })
-            ->sortBy('naam')
             ->values()
             ->all();
 
-        $perPage = 4;
-        $total = count($allItems);
-        $lastPage = max(1, (int) ceil($total / $perPage));
-        $page = max(1, min((int) $request->query('page', 1), $lastPage));
-        $pagedItems = array_slice($allItems, ($page - 1) * $perPage, $perPage);
-
         return Inertia::render('Magazijn/Overzicht', [
-            'magazijnItems' => $pagedItems,
+            'magazijnItems' => $items,
             'pagination' => [
                 'currentPage' => $page,
                 'lastPage' => $lastPage,
                 'perPage' => $perPage,
                 'total' => $total,
             ],
+            'sort' => $sortField,
+            'direction' => $sortDirection,
         ]);
     }
 

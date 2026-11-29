@@ -1,32 +1,19 @@
+import Pagination from '@/Components/Pagination';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, Link } from '@inertiajs/react';
-import { useState } from 'react';
 
-export default function Overzicht({ magazijnItems }) {
-    const [sortField, setSortField] = useState('naam');
-    const [sortAsc, setSortAsc] = useState(true);
-
-    const handleSort = (field) => {
-        if (sortField === field) {
-            setSortAsc(!sortAsc);
-        } else {
-            setSortField(field);
-            setSortAsc(true);
-        }
-    };
-
-    const sorted = [...magazijnItems].sort((a, b) => {
-        const valA = a[sortField] ?? '';
-        const valB = b[sortField] ?? '';
-        if (valA < valB) return sortAsc ? -1 : 1;
-        if (valA > valB) return sortAsc ? 1 : -1;
-        return 0;
-    });
+export default function Overzicht({ magazijnItems, pagination, sort, direction }) {
+    const sortUrl = (field) =>
+        route('magazijn.index', {
+            sort: field,
+            direction: sort === field && direction === 'asc' ? 'desc' : 'asc',
+            page: 1,
+        });
 
     const SortIcon = ({ field }) => {
-        if (sortField !== field)
+        if (sort !== field)
             return <span className="ml-1 text-gray-400">↕</span>;
-        return <span className="ml-1">{sortAsc ? '↑' : '↓'}</span>;
+        return <span className="ml-1">{direction === 'asc' ? '↑' : '↓'}</span>;
     };
 
     return (
@@ -48,17 +35,17 @@ export default function Overzicht({ magazijnItems }) {
                                     <tr>
                                         <th
                                             className="cursor-pointer px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase hover:text-gray-700 dark:text-gray-300 dark:hover:text-gray-100"
-                                            onClick={() =>
-                                                handleSort('barcode')
-                                            }
                                         >
-                                            Barcode <SortIcon field="barcode" />
+                                            <Link href={sortUrl('barcode')}>
+                                                Barcode <SortIcon field="barcode" />
+                                            </Link>
                                         </th>
                                         <th
                                             className="cursor-pointer px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase hover:text-gray-700 dark:text-gray-300 dark:hover:text-gray-100"
-                                            onClick={() => handleSort('naam')}
                                         >
-                                            Naam <SortIcon field="naam" />
+                                            <Link href={sortUrl('naam')}>
+                                                Naam <SortIcon field="naam" />
+                                            </Link>
                                         </th>
                                         <th className="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase dark:text-gray-300">
                                             Verpakkingseenheid (kg)
@@ -75,7 +62,7 @@ export default function Overzicht({ magazijnItems }) {
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-gray-200 bg-white dark:divide-gray-700 dark:bg-gray-800">
-                                    {sorted.map((item) => (
+                                    {magazijnItems.map((item) => (
                                         <tr
                                             key={item.id}
                                             className="transition-colors hover:bg-gray-50 dark:hover:bg-gray-700"
@@ -175,6 +162,13 @@ export default function Overzicht({ magazijnItems }) {
                                     ))}
                                 </tbody>
                             </table>
+                        </div>
+                        <div className="p-6">
+                            <Pagination
+                                pagination={pagination}
+                                routeName="magazijn.index"
+                                routeParams={{ sort, direction }}
+                            />
                         </div>
                     </div>
                 </div>
