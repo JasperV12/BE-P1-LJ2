@@ -6,7 +6,6 @@
 -- 02            28-11-2026      Jasper                      BE Opdracht 03 - Magazijn Jamin (7 tabellen)
 -- **********************************************************************************/
 
-DROP DATABASE IF EXISTS `jamin`;
 CREATE DATABASE IF NOT EXISTS `jamin`;
 USE `jamin`;
 

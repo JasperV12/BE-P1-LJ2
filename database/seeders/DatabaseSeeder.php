@@ -6,6 +6,7 @@ use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
+use PDO;
 use RuntimeException;
 
 class DatabaseSeeder extends Seeder
@@ -25,39 +26,87 @@ class DatabaseSeeder extends Seeder
             throw new RuntimeException('Unable to read database/create_script.sql.');
         }
 
-        $result = DB::connection()->getPdo()->exec($sql);
+        $this->executeSqlScript(DB::connection()->getPdo(), $sql);
 
-        if ($result === false) {
-            throw new RuntimeException('Unable to execute database/create_script.sql.');
+        User::query()->updateOrCreate(
+            ['email' => 'test@example.com'],
+            [
+                'name' => 'Test User',
+                'password' => 'password',
+                'rolename' => 'Klant',
+                'email_verified_at' => now(),
+            ],
+        );
+
+        User::query()->updateOrCreate(
+            ['email' => 'admin@admin.com'],
+            [
+                'name' => 'Admin',
+                'password' => 'Password',
+                'rolename' => 'Admin',
+                'email_verified_at' => now(),
+            ],
+        );
+
+        User::query()->updateOrCreate(
+            ['email' => 'magazijn@medewerker.com'],
+            [
+                'name' => 'Magazijn Medewerker',
+                'password' => 'Password',
+                'rolename' => 'Magazijn Medewerker',
+                'email_verified_at' => now(),
+            ],
+        );
+
+        User::query()->updateOrCreate(
+            ['email' => 'klant@klant.com'],
+            [
+                'name' => 'Klant',
+                'password' => 'Password',
+                'rolename' => 'Klant',
+                'email_verified_at' => now(),
+            ],
+        );
+    }
+
+    private function executeSqlScript(PDO $pdo, string $sql): void
+    {
+        $delimiter = ';';
+        $statement = '';
+
+        foreach (preg_split('/\R/', $sql) as $line) {
+            $trimmedLine = trim($line);
+
+            if ($trimmedLine === '' || str_starts_with($trimmedLine, '--')) {
+                continue;
+            }
+
+            if (preg_match('/^DELIMITER\s+(\S+)$/i', $trimmedLine, $matches)) {
+                if (trim($statement) !== '') {
+                    throw new RuntimeException('Unexpected delimiter directive inside a SQL statement.');
+                }
+
+                $delimiter = $matches[1];
+
+                continue;
+            }
+
+            $statement .= $line . PHP_EOL;
+
+            if (! str_ends_with($trimmedLine, $delimiter)) {
+                continue;
+            }
+
+            $query = trim(substr(rtrim($statement), 0, -\strlen($delimiter)));
+            $statement = '';
+
+            if ($query !== '' && $pdo->exec($query) === false) {
+                throw new RuntimeException('Unable to execute a statement from database/create_script.sql.');
+            }
         }
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
-
-        User::factory()->create([
-            'name' => 'Admin',
-            'email' => 'admin@admin.com',
-            'password' => bcrypt('Password'),
-            'rolename' => 'Admin',
-            'email_verified_at' => now(),
-        ]);
-
-        User::factory()->create([
-            'name' => 'Magazijn Medewerker',
-            'email' => 'magazijn@medewerker.com',
-            'password' => bcrypt('Password'),
-            'rolename' => 'Magazijn Medewerker',
-            'email_verified_at' => now(),
-        ]);
-
-        User::factory()->create([
-            'name' => 'Klant',
-            'email' => 'klant@klant.com',
-            'password' => bcrypt('Password'),
-            'rolename' => 'Klant',
-            'email_verified_at' => now(),
-        ]);
+        if (trim($statement) !== '') {
+            throw new RuntimeException('Unterminated SQL statement in database/create_script.sql.');
+        }
     }
 }
