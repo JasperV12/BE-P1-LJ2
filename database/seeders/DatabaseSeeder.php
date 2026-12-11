@@ -67,6 +67,16 @@ class DatabaseSeeder extends Seeder
                 'email_verified_at' => now(),
             ],
         );
+
+        User::query()->updateOrCreate(
+            ['email' => 'manager@jamin.com'],
+            [
+                'name' => 'Manager',
+                'password' => 'Password',
+                'rolename' => 'Manager',
+                'email_verified_at' => now(),
+            ],
+        );
     }
 
     private function executeSqlScript(PDO $pdo, string $sql): void

@@ -48,6 +48,12 @@ export default function AuthenticatedLayout({ header, children }) {
                                 >
                                     Wijzigen Leveranciers
                                 </NavLink>
+                                <NavLink
+                                    href={route('allergenen.index')}
+                                    active={route().current('allergenen.*')}
+                                >
+                                    Overzicht Allergenen
+                                </NavLink>
                             </div>
                         </div>
 
@@ -169,6 +175,12 @@ export default function AuthenticatedLayout({ header, children }) {
                             active={route().current('leveranciers.wijzigen.*') || route().current('leveranciers.details') || route().current('leveranciers.edit') || route().current('leveranciers.update')}
                         >
                             Wijzigen Leveranciers
+                        </ResponsiveNavLink>
+                        <ResponsiveNavLink
+                            href={route('allergenen.index')}
+                            active={route().current('allergenen.*')}
+                        >
+                            Overzicht Allergenen
                         </ResponsiveNavLink>
                     </div>
 

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AllergeenController;
 use App\Http\Controllers\LeverancierController;
 use App\Http\Controllers\MagazijnController;
 use App\Http\Controllers\ProfileController;
@@ -41,6 +42,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/leveranciers/{leverancierId}/details', [LeverancierController::class, 'details'])->name('leveranciers.details');
     Route::get('/leveranciers/{leverancierId}/wijzig', [LeverancierController::class, 'edit'])->name('leveranciers.edit');
     Route::put('/leveranciers/{leverancierId}', [LeverancierController::class, 'update'])->name('leveranciers.update');
+
+    // Opdracht 04: Overzicht Allergenen
+    Route::get('/allergenen', [AllergeenController::class, 'index'])->name('allergenen.index');
+    Route::get('/allergenen/product/{productId}/leverancier', [AllergeenController::class, 'leverancierGegevens'])->name('allergenen.leverancier');
 });
 
 require __DIR__.'/auth.php';

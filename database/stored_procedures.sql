@@ -213,5 +213,75 @@ BEGIN
     END IF;
 END$$
 
+-- ============================================================
+-- Opdracht 04 Stored Procedures (Overzicht Allergenen + Pagination)
+-- ============================================================
+
+-- Procedure 8: Ophalen van alle actieve allergenen voor keuzelijst
+DROP PROCEDURE IF EXISTS `spGetAllergenenLijst`$$
+CREATE PROCEDURE `spGetAllergenenLijst`()
+BEGIN
+    SELECT 
+        Id,
+        Naam,
+        Omschrijving
+    FROM Allergeen
+    WHERE IsActief = 1
+    ORDER BY Naam ASC;
+END$$
+
+-- Procedure 9: Gepagineerd overzicht van producten die allergenen bevatten (max 4 per pagina, gesorteerd A-Z op Naam Product)
+DROP PROCEDURE IF EXISTS `spGetProductenMetAllergenenPaginated`$$
+CREATE PROCEDURE `spGetProductenMetAllergenenPaginated`(
+    IN p_AllergeenId INT UNSIGNED,
+    IN p_Limit INT UNSIGNED,
+    IN p_Offset INT UNSIGNED
+)
+BEGIN
+    SELECT 
+        p.Id AS ProductId,
+        p.Naam AS NaamProduct,
+        a.Id AS AllergeenId,
+        a.Naam AS NaamAllergeen,
+        a.Omschrijving,
+        m.AantalAanwezig,
+        (
+            SELECT COUNT(*)
+            FROM ProductPerAllergeen ppa2
+            INNER JOIN Product p2 ON ppa2.ProductId = p2.Id
+            INNER JOIN Allergeen a2 ON ppa2.AllergeenId = a2.Id
+            WHERE (p_AllergeenId IS NULL OR p_AllergeenId = 0 OR a2.Id = p_AllergeenId)
+        ) AS TotalCount
+    FROM ProductPerAllergeen ppa
+    INNER JOIN Product p ON ppa.ProductId = p.Id
+    INNER JOIN Allergeen a ON ppa.AllergeenId = a.Id
+    LEFT JOIN Magazijn m ON p.Id = m.ProductId
+    WHERE (p_AllergeenId IS NULL OR p_AllergeenId = 0 OR a.Id = p_AllergeenId)
+    ORDER BY p.Naam ASC, a.Naam ASC
+    LIMIT p_Limit OFFSET p_Offset;
+END$$
+
+-- Procedure 10: Ophalen leverancier- en contactgegevens van een product (Wireframe-03 & Wireframe-04)
+DROP PROCEDURE IF EXISTS `spGetLeverancierByProductId`$$
+CREATE PROCEDURE `spGetLeverancierByProductId`(IN p_ProductId INT UNSIGNED)
+BEGIN
+    SELECT DISTINCT
+        p.Id AS ProductId,
+        p.Naam AS ProductNaam,
+        l.Id AS LeverancierId,
+        l.Naam AS NaamLeverancier,
+        l.ContactPersoon,
+        l.Mobiel,
+        c.Stad,
+        c.Straat,
+        c.Huisnummer
+    FROM Product p
+    INNER JOIN ProductPerLeverancier ppl ON p.Id = ppl.ProductId
+    INNER JOIN Leverancier l ON ppl.LeverancierId = l.Id
+    LEFT JOIN Contact c ON l.ContactId = c.Id
+    WHERE p.Id = p_ProductId
+    LIMIT 1;
+END$$
+
 DELIMITER ;
 
