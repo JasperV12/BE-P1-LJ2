@@ -59,5 +59,13 @@ class DatabaseSeeder extends Seeder
             'rolename' => 'Klant',
             'email_verified_at' => now(),
         ]);
+
+        User::factory()->create([
+            'name' => 'Manager',
+            'email' => 'manager@jamin.com',
+            'password' => bcrypt('Password'),
+            'rolename' => 'Manager',
+            'email_verified_at' => now(),
+        ]);
     }
 }
