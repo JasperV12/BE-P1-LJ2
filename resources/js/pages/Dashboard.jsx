@@ -1,7 +1,8 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, usePage } from '@inertiajs/react';
 
 export default function Dashboard() {
+    const user = usePage().props.auth.user;
     return (
         <AuthenticatedLayout
             header={
@@ -17,8 +18,12 @@ export default function Dashboard() {
                     <div className="overflow-hidden bg-white shadow-sm sm:rounded-lg dark:bg-gray-800">
                         <div className="p-6 text-gray-900 dark:text-gray-100">
                             <p className="mb-6 text-base">
-                                Welkom! Je bent ingelogd in het Jamin
-                                Magazijnbeheersysteem.
+                                Welkom{' '}
+                                <span className="font-semibold">
+                                    {user?.name}
+                                </span>{' '}
+                                ({user?.rolename ?? 'Gebruiker'})! Je bent
+                                ingelogd in het Jamin Magazijnbeheersysteem.
                             </p>
 
                             <div className="flex flex-wrap gap-4">
@@ -72,6 +77,25 @@ export default function Dashboard() {
                                         <path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z" />
                                     </svg>
                                     Wijzigen Leveranciers
+                                </Link>
+
+                                <Link
+                                    href={route('allergenen.index')}
+                                    className="inline-flex items-center gap-2 rounded-md bg-rose-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-rose-500"
+                                >
+                                    <svg
+                                        xmlns="http://www.w3.org/2000/svg"
+                                        className="h-5 w-5"
+                                        viewBox="0 0 20 20"
+                                        fill="currentColor"
+                                    >
+                                        <path
+                                            fillRule="evenodd"
+                                            d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z"
+                                            clipRule="evenodd"
+                                        />
+                                    </svg>
+                                    Overzicht Allergenen
                                 </Link>
                             </div>
                         </div>

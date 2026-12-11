@@ -3,7 +3,7 @@
 -- **********************************************************************************
 -- Version       Date:           Author:                     Description:
 -- *******       **********      ****************            ******************
--- 02            28-11-2026      Jasper                      BE Opdracht 03 - Magazijn Jamin (7 tabellen)
+-- 03            11-12-2026      Jasper                      BE Opdracht 04 - Magazijn Jamin (7 tabellen + Drop ninja's & Hom Ken Food)
 -- **********************************************************************************/
 
 DROP DATABASE IF EXISTS `jamin`;
@@ -50,7 +50,8 @@ INSERT INTO `Product` (`Id`, `Naam`, `Barcode`, `IsActief`, `Opmerking`, `DatumA
     (10, 'Winegums', '8719587327527', 0, 'Wordt niet meer geproduceerd', SYSDATE(6), SYSDATE(6)),
     (11, 'Drop Munten', '8719587322345', 1, NULL, SYSDATE(6), SYSDATE(6)),
     (12, 'Kruis Drop', '8719587322265', 1, NULL, SYSDATE(6), SYSDATE(6)),
-    (13, 'Zoute Ruitjes', '8719587323256', 1, NULL, SYSDATE(6), SYSDATE(6));
+    (13, 'Zoute Ruitjes', '8719587323256', 1, NULL, SYSDATE(6), SYSDATE(6)),
+    (14, 'Drop ninja''s', '8719587323277', 1, NULL, SYSDATE(6), SYSDATE(6));
 
 -- Step: 04
 -- Goal: Create table Allergeen
@@ -135,7 +136,8 @@ INSERT INTO `Leverancier` (`Id`, `Naam`, `ContactPersoon`, `LeverancierNummer`, 
     (3, 'Haribo', 'Sven Stalman', 'L1029324748', '06-24383291', 3, 1, NULL, SYSDATE(6), SYSDATE(6)),
     (4, 'Basset', 'Joyce Stelterberg', 'L1023845773', '06-48293823', 4, 1, NULL, SYSDATE(6), SYSDATE(6)),
     (5, 'De Bron', 'Remco Veenstra', 'L1023857736', '06-34291234', 5, 0, 'Technische storing bij wijzigen', SYSDATE(6), SYSDATE(6)),
-    (6, 'Quality Street', 'Johan Nooij', 'L1029234586', '06-23458456', 6, 1, NULL, SYSDATE(6), SYSDATE(6));
+    (6, 'Quality Street', 'Johan Nooij', 'L1029234586', '06-23458456', 6, 1, NULL, SYSDATE(6), SYSDATE(6)),
+    (7, 'Hom Ken Food', 'Hom Ken', 'L1029234599', '06-23458477', NULL, 1, NULL, SYSDATE(6), SYSDATE(6));
 
 -- Step: 10
 -- Goal: Create table Magazijn
@@ -209,7 +211,8 @@ INSERT INTO `ProductPerAllergeen` (`Id`, `ProductId`, `AllergeenId`, `IsActief`,
     (9, 12, 4, 1, NULL, SYSDATE(6), SYSDATE(6)),
     (10, 13, 1, 1, NULL, SYSDATE(6), SYSDATE(6)),
     (11, 13, 4, 1, NULL, SYSDATE(6), SYSDATE(6)),
-    (12, 13, 5, 1, NULL, SYSDATE(6), SYSDATE(6));
+    (12, 13, 5, 1, NULL, SYSDATE(6), SYSDATE(6)),
+    (13, 14, 5, 1, NULL, SYSDATE(6), SYSDATE(6));
 
 -- Step: 14
 -- Goal: Create table ProductPerLeverancier
@@ -255,7 +258,8 @@ VALUES
     (14, 5, 11, '2023-04-10', 47, '2023-04-17', 1, NULL, SYSDATE(6), SYSDATE(6)),
     (15, 5, 11, '2023-04-19', 60, '2023-04-26', 1, NULL, SYSDATE(6), SYSDATE(6)),
     (16, 5, 12, '2023-04-11', 45, NULL, 1, NULL, SYSDATE(6), SYSDATE(6)),
-    (17, 5, 13, '2023-04-12', 23, NULL, 1, NULL, SYSDATE(6), SYSDATE(6));
+    (17, 5, 13, '2023-04-12', 23, NULL, 1, NULL, SYSDATE(6), SYSDATE(6)),
+    (18, 7, 14, '2023-04-14', 20, NULL, 1, NULL, SYSDATE(6), SYSDATE(6));
 
 -- Step: 16
 -- Goal: Create Stored Procedures (Opdracht 02 + Opdracht 03)
@@ -447,6 +451,69 @@ BEGIN
             1 AS Success,
             'De wijzigingen zijn doorgevoerd' AS Message;
     END IF;
+END$$
+
+DROP PROCEDURE IF EXISTS `spGetAllergenenLijst`$$
+CREATE PROCEDURE `spGetAllergenenLijst`()
+BEGIN
+    SELECT 
+        Id,
+        Naam,
+        Omschrijving
+    FROM Allergeen
+    WHERE IsActief = 1
+    ORDER BY Naam ASC;
+END$$
+
+DROP PROCEDURE IF EXISTS `spGetProductenMetAllergenenPaginated`$$
+CREATE PROCEDURE `spGetProductenMetAllergenenPaginated`(
+    IN p_AllergeenId INT UNSIGNED,
+    IN p_Limit INT UNSIGNED,
+    IN p_Offset INT UNSIGNED
+)
+BEGIN
+    SELECT 
+        p.Id AS ProductId,
+        p.Naam AS NaamProduct,
+        a.Id AS AllergeenId,
+        a.Naam AS NaamAllergeen,
+        a.Omschrijving,
+        m.AantalAanwezig,
+        (
+            SELECT COUNT(*)
+            FROM ProductPerAllergeen ppa2
+            INNER JOIN Product p2 ON ppa2.ProductId = p2.Id
+            INNER JOIN Allergeen a2 ON ppa2.AllergeenId = a2.Id
+            WHERE (p_AllergeenId IS NULL OR p_AllergeenId = 0 OR a2.Id = p_AllergeenId)
+        ) AS TotalCount
+    FROM ProductPerAllergeen ppa
+    INNER JOIN Product p ON ppa.ProductId = p.Id
+    INNER JOIN Allergeen a ON ppa.AllergeenId = a.Id
+    LEFT JOIN Magazijn m ON p.Id = m.ProductId
+    WHERE (p_AllergeenId IS NULL OR p_AllergeenId = 0 OR a.Id = p_AllergeenId)
+    ORDER BY p.Naam ASC, a.Naam ASC
+    LIMIT p_Limit OFFSET p_Offset;
+END$$
+
+DROP PROCEDURE IF EXISTS `spGetLeverancierByProductId`$$
+CREATE PROCEDURE `spGetLeverancierByProductId`(IN p_ProductId INT UNSIGNED)
+BEGIN
+    SELECT DISTINCT
+        p.Id AS ProductId,
+        p.Naam AS ProductNaam,
+        l.Id AS LeverancierId,
+        l.Naam AS NaamLeverancier,
+        l.ContactPersoon,
+        l.Mobiel,
+        c.Stad,
+        c.Straat,
+        c.Huisnummer
+    FROM Product p
+    INNER JOIN ProductPerLeverancier ppl ON p.Id = ppl.ProductId
+    INNER JOIN Leverancier l ON ppl.LeverancierId = l.Id
+    LEFT JOIN Contact c ON l.ContactId = c.Id
+    WHERE p.Id = p_ProductId
+    LIMIT 1;
 END$$
 
 DELIMITER ;
