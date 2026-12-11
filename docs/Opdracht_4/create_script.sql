@@ -6,7 +6,6 @@
 -- 03            11-12-2026      Jasper                      BE Opdracht 04 - Magazijn Jamin (7 tabellen + Drop ninja's & Hom Ken Food)
 -- **********************************************************************************/
 
-DROP DATABASE IF EXISTS `jamin`;
 CREATE DATABASE IF NOT EXISTS `jamin`;
 USE `jamin`;
 
